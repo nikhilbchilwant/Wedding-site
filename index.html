@@ -6,6 +6,7 @@
   <title>Nikhil &amp; Ankita</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c1d26'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' fill='%23fdf8f2'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="description" content="Nikhil &amp; Ankita — Our special day in photos" />
 
   <!-- Open Graph / WhatsApp / iMessage Preview -->
@@ -236,6 +237,59 @@
       text-decoration: none;
     }
     .pill-btn:hover { border-color: var(--gold); }
+
+    /* Floating Music Toggle */
+    .music-fab {
+      position: fixed;
+      right: 1rem;
+      bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 9999px;
+      background: var(--pill-bg);
+      color: var(--cream);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 16px rgba(124, 29, 38, 0.14);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.25s ease;
+    }
+    .music-fab:hover { border-color: var(--gold); }
+    .music-fab:active { transform: scale(0.95); }
+    .music-fab.playing {
+      border-color: var(--gold);
+      box-shadow: 0 4px 20px rgba(184, 134, 11, 0.25);
+    }
+    .music-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .music-bars span {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--maroon);
+      transition: height 0.2s ease;
+    }
+    .music-fab.playing .music-bars span {
+      animation: eqBar 1.1s ease-in-out infinite;
+    }
+    .music-fab.playing .music-bars span:nth-child(2) { animation-delay: 0.22s; }
+    .music-fab.playing .music-bars span:nth-child(3) { animation-delay: 0.44s; }
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
 
     .scroll-cue {
       color: var(--cream);
@@ -564,6 +618,12 @@
     <p class="footer-msg">Thank you for being part of our special day ❤️</p>
   </footer>
 
+  <!-- BACKGROUND MUSIC TOGGLE -->
+  <button class="music-fab" id="btn-music" aria-label="Toggle Indian wedding background music" aria-pressed="false">
+    <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="music-label">Play Music</span>
+  </button>
+
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
     <button class="lb-close" id="lb-close" aria-label="Close">✕</button>
@@ -581,8 +641,17 @@
   <script>
     const SECTIONS = [{"title":"Haldi","emoji":"🟡","photos":[{"id":"10wdb_V7MEF_E0EdjKRI6AaTghSFUbzTt","name":"DSC01305.JPG","w":7008,"h":4672},{"id":"1UJOLB3ZQN4nOf-n9qZRVzNs4exQT_kaN","name":"DSC02236.JPG","w":7008,"h":4672},{"id":"1aWpXRLAzn9k1ZzEz_0cFs4oqFR_BxNm7","name":"DSC02243.JPG","w":7008,"h":4672},{"id":"1FfU3ol2l-wYLNIOziCzC7DM81lLCiMhn","name":"DSC02275.JPG","w":7008,"h":4672},{"id":"1Kh6wVgZuvV2nEovutzsXDLo8iGKAvREz","name":"DSC02279.JPG","w":7008,"h":4672},{"id":"1bDR61aQ4tZVqoUvi5ZsBE95kp23cKfhj","name":"DSC02285.JPG","w":7008,"h":4672},{"id":"1rvueF_V8fGUEEVgyoAkEUpOEKVBcoUmn","name":"DSC02294.JPG","w":7008,"h":4672},{"id":"1bfwAWWWEQqHy8xZFXGtOZu7MvjlTfGlC","name":"DSC02310.JPG","w":7008,"h":4672},{"id":"1Ym0sOEzABYTCE9uwrW6w2SdpQfRgnlen","name":"DSC02315.JPG","w":7008,"h":4672},{"id":"19PYr5svZsOLruUMKRTjRXa9MncNjrYCk","name":"DSC02324.JPG","w":7008,"h":4672},{"id":"1VnIExn6J_Eu--JgXqwcMpca1y7CpXDW_","name":"DSC02335.JPG","w":7008,"h":4672},{"id":"19okDFd9hStjClY-oBsepALAu2tqjqzZ2","name":"DSC02341.JPG","w":7008,"h":4672},{"id":"1Mpl-TiELZVRLjYiwNhkE6e2d81EJ_3I0","name":"DSC02414.JPG","w":7008,"h":4672},{"id":"13Vrjg0Yaf_dfh1VmayGbC9M2XvCZB-mH","name":"DSC02427.JPG","w":7008,"h":4672},{"id":"1MDyES-qsq97dzHoAalG3MMwcwC7CnDcB","name":"DSC02435.JPG","w":7008,"h":4672},{"id":"1UMzJLSZsEDZsZ-u-RHB2HWp2Hb11u5EH","name":"DSC02444.JPG","w":7008,"h":4672},{"id":"1FMfe1RuhzI7mF9bipRe_WJqSiEVLTXde","name":"DSC02446.JPG","w":7008,"h":4672},{"id":"1uTD-sET095sTt8dh7FJwiF2kX3-Td83J","name":"DSC02457.JPG","w":7008,"h":4672},{"id":"1KSxKJ_aoKAAR_KO7PeFG0KMrUON_78Lf","name":"DSC02471.JPG","w":7008,"h":4672},{"id":"10dTdTPli1gPIXvwXJDhkzwJVr_LFhH0T","name":"DSC02479.JPG","w":7008,"h":4672},{"id":"1j8HHFY0Dz-Zp9ZqV9Yj3IT5N07CWOcEH","name":"DSC02482.JPG","w":7008,"h":4672},{"id":"1FvYF8S3hKKE5Fzj4voeybxXJrs4aP5pr","name":"DSC02487.JPG","w":7008,"h":4672},{"id":"1TAnHyMrw1pv5TmjSky4MKvngwdvyPypW","name":"DSC02503.JPG","w":7008,"h":4672},{"id":"1O04KxCbwG9dILAuuLas-YPgIJRrq6uf9","name":"DSC02506.JPG","w":7008,"h":4672},{"id":"1fvziiEc_ZijQwY8qe5eLANegi3MkmMRs","name":"IMG_3532.JPG","w":6240,"h":4160},{"id":"1ETVyAn2UGOxJVsQxHWx_9H47G4o8indN","name":"IMG_3540.JPG","w":6240,"h":4160},{"id":"1mIa8F7nMzjLYyYsT2NFssH4pwOinbC3m","name":"IMG_3557.JPG","w":6240,"h":4160},{"id":"1uynCQu5FWgF1nsQ8Kv0itjGq_MyYjoXr","name":"IMG_3591.JPG","w":6240,"h":4160},{"id":"1JuWjjDLPadadLT2-kPbLQU7JekpnlHL_","name":"IMG_3597.JPG","w":6240,"h":4160},{"id":"1_Vv34kUuFpqOEs7TLrVOmuYMw9POymXf","name":"IMG_3602.JPG","w":6240,"h":4160},{"id":"1St6UB4FzoIUXLsoBIHLgDO68FDnzMoa1","name":"IMG_3605.JPG","w":6240,"h":4160},{"id":"1gR_jqapdOhy1xd-3cYCvBvF6ebXutuKf","name":"IMG_3608.JPG","w":6240,"h":4160},{"id":"1b8OOR4ZOiC8D9UZNqSFJ3cRszWDYlLdj","name":"IMG_3609.JPG","w":6240,"h":4160},{"id":"1g_Fb0iEeA67TaD-dtI8t4jXjtvcJwhSc","name":"IMG_3611.JPG","w":6240,"h":4160},{"id":"1j34QvMlGfIweb5r1f2d_yHyUCJfhzVI6","name":"IMG_3615.JPG","w":6240,"h":4160},{"id":"12wKH1loKnDZThxri7FKZ6n1MOBqceUXd","name":"IMG_3617.JPG","w":6240,"h":4160},{"id":"1TmqZD3Xk-AhcfeFCJuRTwzT0mVXAf61J","name":"IMG_3618.JPG","w":6240,"h":4160},{"id":"1ISRPJhNHx6_4ox1ufITyxlLRY2orgkbP","name":"IMG_3621.JPG","w":6240,"h":4160},{"id":"1prdH5b2egiPu8YjAv0Ix-au4T_7MwWOE","name":"IMG_3624.JPG","w":6240,"h":4160},{"id":"1d1SVVl0h9r4qgUscMdYsj0sHNE0NAT-M","name":"IMG_3626.JPG","w":6240,"h":4160},{"id":"1t2En2rHMipOqLiDT3u2oAZ1d8pPgp_vI","name":"IMG_3627.JPG","w":6240,"h":4160},{"id":"1OdqGpnSi2e9HMv5a0AtjfEAcCoFU8Cr9","name":"IMG_3631.JPG","w":6240,"h":4160},{"id":"1TUaOfoqc8f9Rs1q_wJyS7RlvW3RSVr9Y","name":"IMG_3632.JPG","w":6240,"h":4160},{"id":"1lH1IuKLWwsxLka7Jtb7X9xvHzqtYtovq","name":"IMG_3634.JPG","w":6240,"h":4160},{"id":"1pfU0PCx_LpEHHQAVohQ6mrSaGlUNoDYn","name":"IMG_3655.JPG","w":6240,"h":4160},{"id":"19in3YknFVNr3Rmtq7Tasi98RLygArUnr","name":"IMG_3657.JPG","w":6240,"h":4160},{"id":"1qnHo9UXa1JR6JXk5sq4kxdYGNtSGmezW","name":"IMG_3660.JPG","w":6240,"h":4160},{"id":"1_LBlgFrDcN3wJISMxugmTil9IPlDi0Nt","name":"IMG_3662.JPG","w":6240,"h":4160},{"id":"190fOiNXcCD8FaMPi30Gw4-JfVxiox3X0","name":"IMG_3663.JPG","w":6240,"h":4160},{"id":"1hu7cj13onwnPIK2EidGfHlxpb8x-aSE4","name":"IMG_3671.JPG","w":6240,"h":4160},{"id":"15rzax9WlMqxQnl3qyHW9FhRmEo92znTl","name":"IMG_3675.JPG","w":6240,"h":4160},{"id":"1vbnBc52D-n9KwmYEfvCZz-QWln6TpsIV","name":"SGP09125.JPG","w":7008,"h":4672},{"id":"1r2w8X-neyNtMFXIt4bCQ5CnbiSC2SRh4","name":"SGP09134.JPG","w":7008,"h":4672},{"id":"1QdI8X2xwqgVI7qSg4qiiS_7QciiWEbw_","name":"SGP09142.JPG","w":7008,"h":4672},{"id":"1ev-3qJ-HXSkpjHGfeZdbzAy0eW3E0Tfc","name":"SGP09151.JPG","w":7008,"h":4672},{"id":"14dtl3v7azMmtWKkaT-gKDkbS69SWKRn6","name":"SGP09157.JPG","w":7008,"h":4672},{"id":"1FvYZZc_dGgkmf34s0MRlR-Ap7bGfrXcF","name":"SGP09170.JPG","w":7008,"h":4672},{"id":"1Pi2ddVpHrtpAdvs1POiwC1LUrFJJ4wcG","name":"SGP09185.JPG","w":7008,"h":4672},{"id":"1N8hroRtc9ecTwUptP-0-44eihQud5Z8f","name":"SGP09198.JPG","w":7008,"h":4672},{"id":"1LSXLzczMa_vFnWwBmiJ3subroUofKvmS","name":"SGP09203.JPG","w":7008,"h":4672},{"id":"1lArZiUizQZL-2AT-8l2p6PeKvEq2rf6L","name":"SGP09210.JPG","w":7008,"h":4672},{"id":"1GHZNwAcmGzRS3YCYOJB62Fqg9w8tqebS","name":"SGP09213.JPG","w":7008,"h":4672},{"id":"1ZZzPtzf4uwqwrekn_08lnrKN71aBNIEV","name":"SGP09220.JPG","w":7008,"h":4672},{"id":"1is0OM3cd8NHiw7Q4DJUXM8-YiN6s_IP0","name":"SGP09223.JPG","w":7008,"h":4672}]},{"title":"Couple Portraits","emoji":"📸","photos":[{"id":"1PEH3gwYXSkeOeKvz0ZxUQ8bOBhONKIhx","name":"DSC02582.JPG","w":7008,"h":4672},{"id":"1YTsXUWL-CUnbTCbX5m3Xiw_ntdOY98mU","name":"DSC02603.JPG","w":7008,"h":4672},{"id":"1vELXD-RST6RDfgEnZRihr2O3Acb3ycpC","name":"DSC02608.JPG","w":7008,"h":4672},{"id":"1riTwWtw-WdKm1Y9SkSiep6PGRvBofMSd","name":"DSC02618.JPG","w":7008,"h":4672},{"id":"13ZJ_YplDXFDwkI9__4zCJxjK8AJZskus","name":"DSC02621.JPG","w":7008,"h":4672},{"id":"150tSBxVPZbW1nYE69euz0-MVVh6SLBOz","name":"DSC02623.JPG","w":7008,"h":4672},{"id":"1SSlJb8T9LcH2A2LmITCXA7-c3Ek9e7pt","name":"DSC02629.JPG","w":7008,"h":4672},{"id":"162VuvAfkuPYT-fnBUcMrJkwEHBlsTrHh","name":"DSC02636.JPG","w":7008,"h":4672},{"id":"1kSkGckvvfxAvabze69uxKeBRgJEPo0Q9","name":"DSC02642.JPG","w":7008,"h":4672},{"id":"1P6trZz-OK3Eroe_mCuj_O6poRpVE_hQ0","name":"DSC02644.JPG","w":7008,"h":4672},{"id":"1nM2SkmVBObHaIPaViCtROKXmQgdpQEcc","name":"DSC02702.JPG","w":7008,"h":4672},{"id":"1Z6mMu0FxkkJhVFl9FfyFhQ4SLTUXrjaD","name":"DSC02712.JPG","w":7008,"h":4672},{"id":"1fOcX0ZCr2hC4jKoE6AiUsa9YG-rEh5Ce","name":"DSC02724.JPG","w":7008,"h":4672},{"id":"1-G5bGMBs_Lkj3niF2pX6m8HjBM1Eztoy","name":"DSC02735.JPG","w":7008,"h":4672},{"id":"1n5NsuCpQrAxkAABBMUmE54Y9WQIfPeGO","name":"DSC02747.JPG","w":7008,"h":4672},{"id":"12fo0To0PWAuPHJG-zEX_cC-c4YK9gY6d","name":"DSC02748.JPG","w":7008,"h":4672},{"id":"1w5Df7VRBacfIn7Z3w-3XOMAhs7jixf04","name":"DSC02754.JPG","w":7008,"h":4672},{"id":"1OpriqJ1jkalOe-7KoA2_7BnsSZLlAlAz","name":"DSC02758.JPG","w":7008,"h":4672},{"id":"1xqhA0O-h4-Ck7ojwkMBm_Z7gXgEaV2B4","name":"DSC02764.JPG","w":7008,"h":4672},{"id":"1Mp36l74fG2M5IxStNA5CyrinHGfZ9zU5","name":"DSC02768.JPG","w":7008,"h":4672},{"id":"1YOb_ageSJhobahpr4dSc55lEvv17HAHY","name":"DSC02776.JPG","w":7008,"h":4672},{"id":"1w9VnjXQOKi1lR-sFXm57Y3d5uHG-H4_6","name":"DSC02785.JPG","w":7008,"h":4672},{"id":"15Boh1r0iq5E7R4Bk2c55-WTKflpjvc_t","name":"DSC02805.JPG","w":7008,"h":4672},{"id":"1Y4QqzIWE3oFyI1q_iJsQoifXG1ONdUPg","name":"DSC02832.JPG","w":7008,"h":4672},{"id":"1jryzeLDSeGxN_R0E6N-kgkQL88wHVtEB","name":"DSC02852.JPG","w":7008,"h":4672},{"id":"1VvfmEH5kN_KzXwUmpL4b0KOQHSPgdnbY","name":"DSC02857.JPG","w":7008,"h":4672},{"id":"1HHYlAfzkU-Uyd3bYy1RFYed-8KPNDYzq","name":"DSC02861.JPG","w":7008,"h":4672},{"id":"1qiXwYZ3qsS7qoqsixKQdhPa0PHcsm2cS","name":"DSC02867.JPG","w":7008,"h":4672},{"id":"1uNr3VyM8a84LI476sqOPzHwBfkDTbK1L","name":"DSC02875.JPG","w":7008,"h":4672},{"id":"1pPut85_B6rnCfXKq9UYPdiN9YEbVxcMx","name":"DSC02887.JPG","w":7008,"h":4672},{"id":"1sbj0SBShJhNkpafcaCN6TD0khZFzFxH5","name":"DSC02916.JPG","w":7008,"h":4672},{"id":"17Apf1Fwf2yFgIoQ-cnv7Ydof_J2g9Wle","name":"DSC02917.JPG","w":7008,"h":4672},{"id":"1EUc8s7WPSoIkCmZAgc1OEGFVLqdiDcL8","name":"DSC02925.JPG","w":7008,"h":4672},{"id":"1vO580ae-BXqMAkxSAJOz1oggm3co1RAp","name":"DSC02937.JPG","w":7008,"h":4672},{"id":"13_a1M_1NEEDmAaC0PfH5217yuP6RO05a","name":"DSC02950.JPG","w":7008,"h":4672},{"id":"1vVzkdrUeTkoim8u5kiBnEt7XtDHXpxMr","name":"DSC02953.JPG","w":7008,"h":4672},{"id":"11bzhJ115wxdtseGsIGIuxr-g3CBNxa-a","name":"DSC02959.JPG","w":7008,"h":4672},{"id":"1fYarqAI20EWRwrLbOhAqFqdSgC-EOCPn","name":"SGP09231.JPG","w":7008,"h":4672},{"id":"1YhRy2sOBNywoiwRTquLMjgNxKMNDdAs5","name":"SGP09236.JPG","w":7008,"h":4672},{"id":"1yugUQB5eNGNx7bgfJIthA5TIeG6PA4A8","name":"SGP09239.JPG","w":7008,"h":4672},{"id":"1WEpnYWoJYqMOtQCy1YV0BjQmq8JFxR1I","name":"SGP09245.JPG","w":7008,"h":4672},{"id":"1BJJHs5fZgnITkQQBMCtyYfPkUIG49qfb","name":"SGP09246.JPG","w":7008,"h":4672},{"id":"18WGerwBD2S8MiYvjzmORl5Xw50NMLWQy","name":"SGP09250.JPG","w":7008,"h":4672},{"id":"1SDk38Nwj5_anth5G9SGqx1M5A3QcdX09","name":"SGP09252.JPG","w":7008,"h":4672},{"id":"1Gg9N9UoVlox7RIDx6l5ARKQd-0GpiIog","name":"SGP09253.JPG","w":7008,"h":4672}]},{"title":"Family Photos","emoji":"👨‍👩‍👧","photos":[{"id":"1QVbzzthYHVBK3ArF-Ew-nCMIWfOEOghW","name":"DSC02879.JPG","w":7008,"h":4672},{"id":"1W5Uljq7amGCzvo-2mEniZkjaskRezEUl","name":"IMG_3749.JPG","w":6240,"h":4160},{"id":"1-eYQAaDR4fQi79UDdyfUdQ-O4Ekm6Xvt","name":"IMG_3767.JPG","w":6240,"h":4160},{"id":"1DDC-6AWgX_zz-WGArBNVzkJbW5MDaD5V","name":"IMG_3819.JPG","w":6240,"h":4160}]},{"title":"Wedding Ceremony","emoji":"🕉️","photos":[{"id":"19rsP8Zcn1u-SFGLNWqaUPActnyEAiXSg","name":"DSC02657.JPG","w":7008,"h":4672},{"id":"14VafT4rTW0Hc6P4DOJZoJYUNzOOg8ed1","name":"DSC02670.JPG","w":7008,"h":4672},{"id":"1sbfNxSBn8oToVso9EyymhkxfnwE48b7D","name":"DSC02672.JPG","w":7008,"h":4672},{"id":"1MvA4_A_GQODRhPlY6PbTa71lcLz3yz3T","name":"DSC02675.JPG","w":7008,"h":4672},{"id":"1CQdirxYz8mR2OQuirTI-C-ab2_XlS_1U","name":"DSC02682.JPG","w":7008,"h":4672},{"id":"1snl-XtdvDuQGDeGDZQCkiVrRcUDGmxRR","name":"DSC02684.JPG","w":7008,"h":4672},{"id":"1r6M8K3Nkhc_E1OZaMxYzTGi6IJjRdW59","name":"DSC02694.JPG","w":7008,"h":4672},{"id":"1LXVTPUZpMyzvoGtIw6wTuV-rZbCcOQvY","name":"DSC02962.JPG","w":7008,"h":4672},{"id":"12Jnncl2oxK7M-_g2J9H2YhOhge0ZjvSj","name":"DSC02980.JPG","w":7008,"h":4672},{"id":"1L6bCBUsUwG4bacMp69uGN3ASnEmdWL7s","name":"DSC02989.JPG","w":7008,"h":4672},{"id":"1bFzFnEERK8eD31l1g58UgyQgb9AKJh20","name":"DSC02993.JPG","w":7008,"h":4672},{"id":"1ejkHYO4YYWba8HadVNOrwhFNtSepoPTj","name":"DSC03000.JPG","w":7008,"h":4672},{"id":"1FKlXezUdSIkDSqxMaOhS7zV8lHLGsnd1","name":"DSC03002.JPG","w":7008,"h":4672},{"id":"1ADkam3sasqxd25OjeS7JZFqfkr3J_A9v","name":"DSC03010.JPG","w":7008,"h":4672},{"id":"1KqMzbSEnr759VDntWKLszoR5DdzMHoMK","name":"DSC03011.JPG","w":7008,"h":4672},{"id":"1v6Z594OO8Tq2LrTL5S9Xx5Zi0HmPPUmz","name":"DSC03023.JPG","w":7008,"h":4672},{"id":"1Zi5gyCERkCH8k8aMXxCT7FbfzNSL8o3c","name":"DSC03026.JPG","w":7008,"h":4672},{"id":"13oEPVzuyNKycJi96X9NC-ZCzn6XhqSO7","name":"DSC03031.JPG","w":7008,"h":4672},{"id":"1Gia57FsZbw2bJTCHQajWKPOHZJERuQJZ","name":"DSC03038.JPG","w":7008,"h":4672},{"id":"1El_yHyXEZX3-RTYH51JKJXw6YxHWS9jz","name":"DSC03044.JPG","w":7008,"h":4672},{"id":"15RyKbMyrjySOHJZfagalcQkuekhFof2F","name":"DSC03059.JPG","w":7008,"h":4672},{"id":"1OrEfBDjj8EDbHfbl23O1MC9CZfsTpGLJ","name":"DSC03061.JPG","w":7008,"h":4672},{"id":"1dMPO81waYoN6CiB63TWAfUBtDEJlBGb_","name":"DSC03063.JPG","w":7008,"h":4672},{"id":"1gJcD5M-HWfHMGIn2zsEsx8AP2gY9wmIt","name":"DSC03074.JPG","w":7008,"h":4672},{"id":"1Ht-J26RuwM__cLeEQt7r1UYWp8DPngWG","name":"DSC03090.JPG","w":7008,"h":4672},{"id":"1CeuHdpO_9xm3nS7eEdc1ky6BqAVbiTXG","name":"DSC03091.JPG","w":7008,"h":4672},{"id":"15sSBcqW-fppHDszA1xHhO2jdHRykTC6R","name":"DSC03096.JPG","w":7008,"h":4672},{"id":"1flisInuIzPHmc6tlnrY2xbtVE7SIVjaP","name":"DSC03100.JPG","w":7008,"h":4672},{"id":"1P_rVnkP5GIZYhznp3_BkQVyaBKUmJsl5","name":"DSC03103.JPG","w":7008,"h":4672},{"id":"1rhKGEp8_28WEYont6Kh6t-ztrT8AVP2D","name":"DSC03104.JPG","w":7008,"h":4672},{"id":"1YfIMOf-XNiBh1Z_z1T0ws36TOSuz9Xk5","name":"DSC03109.JPG","w":7008,"h":4672},{"id":"1Ia2h2s7536-mSimjrzIy4mz7xMVR7aPS","name":"DSC03113.JPG","w":7008,"h":4672},{"id":"1CR_ZPiGvph0mPXXn3EpaxL6n97e0JR3a","name":"DSC03122.JPG","w":7008,"h":4672},{"id":"1EfeDLh5G_D4zey7lBcykYMoj1KHyG6KF","name":"DSC03125.JPG","w":7008,"h":4672},{"id":"1TXe3vkPXqIqm6PGXF-Y3NRR8pkxfZiHP","name":"DSC03142.JPG","w":7008,"h":4672},{"id":"1lUBNMXRb3pxLVI2ob0TfQ1RyOUDbWyly","name":"DSC03144.JPG","w":7008,"h":4672},{"id":"12S1iKqCwzSOkwNAphlkdWgWkh6TgLehI","name":"DSC03147.JPG","w":7008,"h":4672},{"id":"1wYOtOIc3FY61bc-kcNc2AYEe6L-ycf_j","name":"DSC03149.JPG","w":7008,"h":4672},{"id":"1fUNAIE_K7m-4i6al-ZIwrn5MEfmwN74v","name":"DSC03150.JPG","w":7008,"h":4672},{"id":"1cd_GKcmwBYhhhu9GTxW1mKpze7RahL82","name":"DSC03157.JPG","w":7008,"h":4672},{"id":"1ny8GonUSNy8qbNbuVs_tCtsapvmK_lr9","name":"DSC03171.JPG","w":7008,"h":4672},{"id":"141Vgk1ct-U35a182b21evyGuHDNlCnN-","name":"DSC03184.JPG","w":7008,"h":4672},{"id":"1ONUNTJqbSSCjRKFl2QzhU8gCDuhv8yI5","name":"DSC03187.JPG","w":7008,"h":4672},{"id":"1bcIGDF_NUE0qcc-toswVILr1pdSNRClQ","name":"DSC03191.JPG","w":7008,"h":4672},{"id":"163Fy3WRnb4A5XB6rVe4--IuNyKTwN_QB","name":"DSC03193.JPG","w":7008,"h":4672},{"id":"17bWMYVP_53m7DuiHA-kixtqCudTuE5w-","name":"DSC03206.JPG","w":7008,"h":4672},{"id":"1XIodWL-E9Vm7Opi42lZ7i08iwd4cIfKK","name":"DSC03210.JPG","w":7008,"h":4672},{"id":"1JVXn0KFNjy7m-Rk03BhWBDoG4IeVLEI3","name":"DSC03224.JPG","w":7008,"h":4672},{"id":"1gYNoSZYLO6gRUCa4OPlIZMkIKo5uQ9lQ","name":"DSC03226.JPG","w":7008,"h":4672},{"id":"1tmtwsrFE0U43upiwfXatg3lq8-wcLiyW","name":"DSC03232.JPG","w":7008,"h":4672},{"id":"1ck-5cgXR3m10E17LBXSpFFHn6np9eVB6","name":"DSC03233.JPG","w":7008,"h":4672},{"id":"1VBAMfSBlHaOuHlfUGbWpI7bOZpQQk-87","name":"DSC03240.JPG","w":7008,"h":4672},{"id":"1nJf-HUHKfT7RToBGuf8O8PvvrmdNtRC3","name":"DSC03242.JPG","w":7008,"h":4672},{"id":"1GR1G6-z2nIF4bjsGMEc4qrlNvvGumeKj","name":"DSC03248.JPG","w":7008,"h":4672},{"id":"1kA7lICkAz9SjF_pe26-9oxFQJRwk5rKq","name":"DSC03250.JPG","w":7008,"h":4672},{"id":"1ydSiu6F4b2HJL_KlG-w4xW_ywHOthZHs","name":"DSC03255.JPG","w":7008,"h":4672},{"id":"1lahULOPOGpVQZ8Z3c0bOl9p-mRyhdTRe","name":"DSC03256.JPG","w":7008,"h":4672},{"id":"1NioNlX0tji8zSaXxSNVIMFkZAz-J4Vb0","name":"DSC03273.JPG","w":7008,"h":4672},{"id":"1NRrotdpfze02ZLsfCc8T8M_DsyM4X7a8","name":"DSC03282.JPG","w":7008,"h":4672},{"id":"1zN9XGir6zRucEyJsxgfPW2ExbXtQO1lI","name":"DSC03291.JPG","w":7008,"h":4672},{"id":"1xyVr-eqSVznyPTksYdZILQA3zL3LGbkw","name":"DSC03296.JPG","w":7008,"h":4672},{"id":"1OEsNqcx942jBdcMkSeKLtV92pySkg_XD","name":"DSC03298.JPG","w":7008,"h":4672},{"id":"1WbuNh_PaLiDJ0hsz0zMzB7U1xL5Ixy8r","name":"DSC03301.JPG","w":7008,"h":4672},{"id":"1MJu4KmFLcLOjcSfkZ5YKqdMseDoO3oBw","name":"DSC03306.JPG","w":7008,"h":4672},{"id":"18C39gxLsQT4qZxS2JLm5c9HH1F6eXnIv","name":"DSC03308.JPG","w":7008,"h":4672},{"id":"1cnr0q9lY8NEMpDbkz8PeEusR4Y6Y8jhC","name":"DSC03309.JPG","w":7008,"h":4672},{"id":"1_yczF_pJfLDb1W_UHPB0XltvSQ_f_njI","name":"DSC03349.JPG","w":7008,"h":4672},{"id":"1GJs_8hPE7jmUkUSLPqU_Sg6AQUCeNXL1","name":"DSC03380.JPG","w":7008,"h":4672},{"id":"1Gyt1qwR4mDO5kXkt6GFmjGWHNfnL8rem","name":"DSC03388.JPG","w":7008,"h":4672},{"id":"1b0nOfWPVhVFRb6YYMZyWVEBbbs-7iW1K","name":"DSC03395.JPG","w":7008,"h":4672},{"id":"1SnoFPmewwwXmiTF_oXNYxQUmHyknPn2E","name":"DSC03397.JPG","w":7008,"h":4672},{"id":"1m73r76rlpuDM2W5ujtq5gq7dqRe8i2GK","name":"DSC03398.JPG","w":7008,"h":4672},{"id":"1Qg82KMIIItX9WYVM6SiyUsz87zG6W5AJ","name":"DSC03399.JPG","w":7008,"h":4672},{"id":"1EgL_xbA4jxYZ9eg0MtUY0p3j_7PBfVrY","name":"DSC03404.JPG","w":7008,"h":4672},{"id":"1PnzkeRP0BWbwc1RQaXdnHCnYA5eRGUWZ","name":"DSC03405.JPG","w":7008,"h":4672},{"id":"13IDTnNBth5lDmDymiHSDCOTF18Anli6z","name":"DSC03407.JPG","w":7008,"h":4672},{"id":"1ZXA6Z89DJDvuMxu75gEi501x49L7HuLZ","name":"DSC03413.JPG","w":7008,"h":4672},{"id":"17TuWqpoJqjZSyxihj1G52A-dkzqY6Axk","name":"IMG_3823.JPG","w":6240,"h":4160},{"id":"1UZH94Sdkw2rcrOEaWR53lqx3p0lP3z5A","name":"IMG_3851.JPG","w":6240,"h":4160},{"id":"12rCG3F0Fyipedj3H1L11tARVdSuLjXwV","name":"IMG_3866.JPG","w":6240,"h":4160},{"id":"1XFJHEQx0cwgXIngwgZrfGceQi458_72o","name":"IMG_3884.JPG","w":6240,"h":4160},{"id":"1TnD_InEWywzhxRvk_VVmISK-lmU5WKhl","name":"IMG_3887.JPG","w":6240,"h":4160},{"id":"15gwKyUIsfZYV9Y-OHug83wpmO87rj_CA","name":"IMG_3895.JPG","w":6240,"h":4160},{"id":"1nl3sYdGpk8RMkpf5UqKP3AfxnmkeVYc2","name":"IMG_3898.JPG","w":6240,"h":4160},{"id":"1KDQ8GhBHbJL9NAmVUTK5oNJz3yV-4ppB","name":"IMG_3902.JPG","w":6240,"h":4160},{"id":"1gDmNysLl_Ia3ISUGHDa95WJIzLWEoSNE","name":"IMG_3908.JPG","w":6240,"h":4160},{"id":"17oIuOhA2ZNeZ8hLRoLBzh9jsxn_B1kRI","name":"IMG_3912.JPG","w":6240,"h":4160},{"id":"1UhJzibSFg4E9qgaJMgtji-UVzv74jNoJ","name":"IMG_3914.JPG","w":6240,"h":4160},{"id":"116aSzR77CKudu7jafYYtzGad-uQpFdPj","name":"IMG_3918.JPG","w":6240,"h":4160},{"id":"1Iob4jVp2treUoYsRThna6UgcDlpE-izR","name":"IMG_3919.JPG","w":6240,"h":4160},{"id":"1YiI9_LyhqmM02dbXCoq27jl68y88bY70","name":"IMG_3931.JPG","w":6240,"h":4160},{"id":"13Ib7PFNgBBy1wWj6GjFrm1xwfW0raJlO","name":"IMG_3932.JPG","w":6240,"h":4160},{"id":"1jm9FZIdgKdo0rHsbzpS6hdh_DdGLISdR","name":"IMG_3946.JPG","w":6240,"h":4160},{"id":"1i5Eh7MatBHvIDdCmFp5anElPvVrOdvuc","name":"IMG_3959.JPG","w":6240,"h":4160},{"id":"1SNrPcxcNg1TUTSMWUWK8yofwBl-QCkJw","name":"IMG_4010.JPG","w":6240,"h":4160},{"id":"1hnk1uDmcTxHrr1HMZzUbNDC9eiMGnNa0","name":"IMG_4025.JPG","w":6240,"h":4160},{"id":"1XQ9nx7bQr-WviRzvX8YOTV9kKXmMFlBF","name":"IMG_4060.JPG","w":6240,"h":4160},{"id":"1cRtnezZNWDh1kWkEIuhNPMV6dX0SFaTc","name":"SGP09338.JPG","w":7008,"h":4672}]},{"title":"Reception & Celebrations","emoji":"🎉","photos":[{"id":"1cVPlXo3WcJIx52Dxx3BYbQJ88hoXjtyj","name":"DSC03420.JPG","w":7008,"h":4672},{"id":"1J60rH591zBhytWrW_aVbSYKJpSmS4cfn","name":"DSC03423.JPG","w":7008,"h":4672},{"id":"1CEWQNmVhRSLekwLvVjz5-KZR9HOhU05k","name":"DSC03440.JPG","w":7008,"h":4672},{"id":"1VZAzq6gHxuD6z7xR96nJX0XznFkc5690","name":"DSC03442.JPG","w":7008,"h":4672},{"id":"1XFGFG94x4e6Q6tFK51a9r8c3BYWEqOGC","name":"DSC03448.JPG","w":7008,"h":4672},{"id":"1KAtrK-j1G2-RCFjNP430tBv9gYfYpk1f","name":"DSC03449.JPG","w":7008,"h":4672},{"id":"1_4AX1vDjwkUJFdhvEAv2wIZRKoce_KYF","name":"DSC03453.JPG","w":7008,"h":4672},{"id":"1uNGqenyX2bU57MOR43SkpS0WDKHa5HOg","name":"DSC03460.JPG","w":7008,"h":4672},{"id":"1HtYyeG85pkh8sHi63q6CUo9FcmfiFthv","name":"DSC03464.JPG","w":7008,"h":4672},{"id":"1_l9_2IyulnCJc2qo13LrrmQ37XWBPVNp","name":"DSC09256.JPG","w":7008,"h":4672},{"id":"1BcSJg2Vo63g5H9Jd7l7EsmWAVpdROQsg","name":"DSC09261.JPG","w":7008,"h":4672},{"id":"1Qr9xaMoLTgB2VjCLfoUY4fAsv6sy1RT0","name":"DSC09266.JPG","w":7008,"h":4672},{"id":"1Yq-uDUdx7XT0IcFlJlPpn2dpj30D23O0","name":"DSC09271.JPG","w":7008,"h":4672},{"id":"18_uEPELkzmevz1KylY76bcaNJw3WCq7H","name":"DSC09285.JPG","w":7008,"h":4672},{"id":"11kIF1bN1PHKwFmiW39IEJTJAUlkuYGAM","name":"DSC09293.JPG","w":7008,"h":4672},{"id":"1P5lrnkdSvMSzQ5yRY0rF0qj-qfCuyRwq","name":"DSC09298.JPG","w":7008,"h":4672},{"id":"1F0lh3hMGeYTJh4GZ1qYxJA8UCYCSwx6w","name":"DSC09299.JPG","w":7008,"h":4672},{"id":"1T5zqj0iEHEsGbpAvlz-WM8wvt7DNfkDw","name":"DSC09300.JPG","w":7008,"h":4672},{"id":"1Oow05oURPTIJ0sedX2Qb5qkcWrqF1egO","name":"DSC09304.JPG","w":7008,"h":4672},{"id":"1z5GjZ_SJ1vUV8a37JgzyRmRYqxpHpKZD","name":"DSC09317.JPG","w":7008,"h":4672},{"id":"1bbdKVSWd5TI2fPqUNJM69Ea_gQNL6jmi","name":"DSC09325.JPG","w":7008,"h":4672},{"id":"1oTnUCf1Niam8n8ciJBWJQbnrgdhPb2-d","name":"DSC09326.JPG","w":7008,"h":4672},{"id":"1OGbf9QDtdKx8wPv9lO9IFdfnRtjzSOc3","name":"DSC09335.JPG","w":7008,"h":4672},{"id":"1bZaB-uGIee-m0XvVz_BORJ3MF8N4_nqE","name":"IMG_4111.JPG","w":6240,"h":4160},{"id":"1a-dwYKItEgz-rIrlPg-GTsnC3eU3s5gu","name":"IMG_4134.JPG","w":6240,"h":4160},{"id":"1HA8F-1UXqBuYQhn3IQyX0AkRD8dCrilM","name":"IMG_4154.JPG","w":6240,"h":4160},{"id":"1OvT1rIzbu6nGI5wEH-rxUuwqngxGjcPU","name":"IMG_4201.JPG","w":6240,"h":4160},{"id":"1RHeQT6kiEef--Ge_r4gpN67fJ7JqJP8_","name":"IMG_4211.JPG","w":6240,"h":4160},{"id":"1fZ9aY6hZzNAn7BIQMfouk2r7bTyt15JZ","name":"IMG_4213.JPG","w":6240,"h":4160},{"id":"1VlerWKu0uKJkoNhUQOyByNXT4wzAdgSE","name":"IMG_4217.JPG","w":6240,"h":4160},{"id":"1t5naSBgrvivOlYlh6zRWE9YtZQPygiTL","name":"IMG_4218.JPG","w":6240,"h":4160},{"id":"10HPNqMKBu-Q4bPfAcv-ek5KAWAC2Cl-r","name":"IMG_4221.JPG","w":6240,"h":4160},{"id":"11SHHuDic_ZFM14EtsLSZFCmRSbrmNt5O","name":"IMG_4224.JPG","w":6240,"h":4160},{"id":"1vqHqMnqy_yhceEpMHKEzzlZNYoCRhW__","name":"IMG_4227.JPG","w":6240,"h":4160},{"id":"1OxTEucBKaYdZT81fSeHNts24QSARcthh","name":"IMG_4228.JPG","w":6240,"h":4160},{"id":"1d1Sl-O8exMc2HQy1VKm5e8c7Mr1HYP5H","name":"IMG_4235.JPG","w":6240,"h":4160},{"id":"1lvzzgodgIeWgNWthzA7mnEwzV4zFjEFu","name":"IMG_4239.JPG","w":6240,"h":4160},{"id":"158RP3b2negRLXnQJpFnSQ4eJ0d8vu81f","name":"IMG_4245.JPG","w":6240,"h":4160},{"id":"1DiI2ruEvKX6RMJ5KqGV96mabPEbxVu8f","name":"IMG_4249.JPG","w":6240,"h":4160},{"id":"1QzT7-qULA4kpUFUbMEfim-1dD4RUyzKb","name":"IMG_4256.JPG","w":6240,"h":4160},{"id":"1CQo7kMsyDDCLdtTBURnqNE92y-6roQaq","name":"IMG_4258.JPG","w":6240,"h":4160},{"id":"15oHpyWQinSrg9Db-5EJ-OBrTiWpb6IoJ","name":"IMG_4266.JPG","w":6240,"h":4160},{"id":"1utdxkbYWtN0-XprFbDdCk7Njeu_9ILa3","name":"IMG_4268.JPG","w":6240,"h":4160},{"id":"1X7-YHMvVoWfx0AR41ZIeBQeHb2w1tJDO","name":"IMG_4272.JPG","w":6240,"h":4160},{"id":"1O1ox7qGhcf7owDVWFKIH3uMV5rlQyPLt","name":"IMG_4274.JPG","w":6240,"h":4160},{"id":"1CwRxcoWEAjGtQpjc9UTxikK2CRo98Fst","name":"IMG_4280.JPG","w":6240,"h":4160},{"id":"1FRd5sURYfM0pHDs-YOKiSMKvCHHjGURL","name":"IMG_4281.JPG","w":6240,"h":4160},{"id":"18_g238crtVI9ok_MXxn7j4I27HRgPLfd","name":"IMG_4286.JPG","w":6240,"h":4160},{"id":"195XJiQo6zuxXKqpWj3jF6MBFSfIG_SNJ","name":"IMG_4291.JPG","w":6240,"h":4160},{"id":"1feDgK_n8XvK6yprewnBZOQETPX50i3gt","name":"IMG_4293.JPG","w":6240,"h":4160},{"id":"1qYwu3Gen5jhsIm-m27p94jk37Ol1rhWE","name":"IMG_4297.JPG","w":6240,"h":4160},{"id":"1k2TfqLmf9fXgSAhW0rZE7MmMmsT_ZWtH","name":"IMG_4302.JPG","w":6240,"h":4160},{"id":"1HsmuBAswE0SFEccMcGGqUaw80hzxKqez","name":"IMG_4305.JPG","w":6240,"h":4160},{"id":"1jsZ6hpwXiLRWfBPB0VXS2SwJEZ1AaZ_a","name":"IMG_4310.JPG","w":6240,"h":4160},{"id":"1j3GwMFMY8mn1Lc06xjk-5WRL_IgLGGbp","name":"IMG_4313.JPG","w":6240,"h":4160},{"id":"1abA8BCooLiO1gkeULLXO17Dl9Z3Kchtf","name":"IMG_4314.JPG","w":6240,"h":4160},{"id":"1Z-4nbOKsL5RqF2EY4_kzfdYSJOIV8104","name":"IMG_4318.JPG","w":6240,"h":4160},{"id":"1k-YaE6SDFtsc3VAa-0RoNoLATBi300xV","name":"IMG_4321.JPG","w":6240,"h":4160},{"id":"104Hu2wSE_6MPV5TNrpFbxV-s9NCzpe1p","name":"IMG_4324.JPG","w":6240,"h":4160},{"id":"1mktsKOObL_PKNr69XcLJCdrxxNT2Ukfl","name":"IMG_4325.JPG","w":6240,"h":4160},{"id":"1fPsaFuozapvBhDNOMI-Sj2371ueJYsum","name":"IMG_4327.JPG","w":6240,"h":4160},{"id":"1IG2ekIKEFjETyWGPvfu0Ai4K595vY0zV","name":"IMG_4331.JPG","w":6240,"h":4160},{"id":"19y_GacXz-1NwaDqLG5peytPhSk3Lxxrk","name":"IMG_4333.JPG","w":6240,"h":4160},{"id":"18JPo5kg2r5VH0Z4XrZSNOekhkSW6VWao","name":"IMG_4338.JPG","w":6240,"h":4160},{"id":"1BDxUmLtJSoXY8bTE3k2oANoNejHLSL_E","name":"IMG_4341.JPG","w":6240,"h":4160},{"id":"1LjcbGAINGQB4ZHt6V3lQQF0ry6WNs3_n","name":"IMG_4342.JPG","w":6240,"h":4160},{"id":"1q1wEE5H0JUHxeJdgiz4zZzBnazdNcUQU","name":"IMG_4344.JPG","w":6240,"h":4160},{"id":"1ALxexp5vatamZn_lg2MCUlB_RrOukYfa","name":"IMG_4346.JPG","w":6240,"h":4160},{"id":"1yWfu3JekbTampcPOkV5KP8xMEXzKW9u6","name":"IMG_4348.JPG","w":6240,"h":4160},{"id":"1Bb-gByjlvZFN_Vm5GXa2rHPk3wh0hPde","name":"IMG_4351.JPG","w":6240,"h":4160},{"id":"1pE-mM-BXQMDzYvyX_f-GRPZtjGECnWuu","name":"IMG_4355.JPG","w":6240,"h":4160},{"id":"1bUbbuc_V71fkiCd0ICrEY0za7nhddhwx","name":"IMG_4357.JPG","w":6240,"h":4160},{"id":"1GuhNzNHPyXJtgxOqPoM6c9qQjWZO3xaF","name":"IMG_4358.JPG","w":6240,"h":4160},{"id":"1P6_S5BzZs5lN2uj1YGLfGj652_HJVXr1","name":"IMG_4359.JPG","w":6240,"h":4160},{"id":"1uQ7ZDQgsfz2tB6AB7OhW13Cgvhr6CNTF","name":"IMG_4361.JPG","w":6240,"h":4160},{"id":"1Y35vZcGQ2Le-E3YJIrImhNs5QfLUmSBS","name":"IMG_4363.JPG","w":6240,"h":4160},{"id":"1SxQsh9fSSb5vHZfzorf0sE4rtSMJx9-U","name":"IMG_4366.JPG","w":6240,"h":4160},{"id":"16pKHNZ291NGU5jKNdZanvCd7pLIjw5oL","name":"IMG_4368.JPG","w":6240,"h":4160},{"id":"1-6X2lRQU-i45U-ggZpTPHyQc_vy24P4r","name":"IMG_4377.JPG","w":6240,"h":4160},{"id":"1mDybuRWLzrcxgaz8Xi4it2aaVGy2V_dx","name":"IMG_4379.JPG","w":6240,"h":4160},{"id":"1sQJ9JhO_3N2094W2RL_uwlxJeZLMRybq","name":"IMG_4381.JPG","w":6240,"h":4160},{"id":"1kOUhZdOkSiPyH3sn8c0mm_TGagRqxPW4","name":"SGP09292.JPG","w":7008,"h":4672},{"id":"15TL2vabldMOYKhMGuAuU0hKvD2qSIQ3u","name":"SGP09297.JPG","w":7008,"h":4672}]},{"title":"Vidaai","emoji":"💐","photos":[{"id":"1tq5zOh7GA7FLE7y6HD3xyDWrKUg6gtb1","name":"IMG_4391.JPG","w":6240,"h":4160},{"id":"1SbM0wTVwR4DKaiyS70d8yNmiHDSoHJPq","name":"IMG_4394.JPG","w":6240,"h":4160},{"id":"1SMrboX1DEGyn17SBWge3CDRSDRF2Qx8V","name":"IMG_4398.JPG","w":6240,"h":4160},{"id":"1kRXsnAiT4hR5Lm6eBxaBnT3FD6Xv-fve","name":"IMG_4402.JPG","w":6240,"h":4160},{"id":"1gQa_trFarFmVKKCK_7ydgDf4zaZ9LmdE","name":"IMG_4406.JPG","w":6240,"h":4160},{"id":"1okKrD7SA7kYbRsV-3x4MYrKQddGxzsDt","name":"IMG_4409.JPG","w":6240,"h":4160},{"id":"1ttMT3_H5_GQ_Vv_dk77Lsg4tq0uPPWsV","name":"IMG_4411.JPG","w":6240,"h":4160}]}];
 
+    function shuffleInPlace(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
     const ALL_PHOTOS = [];
     SECTIONS.forEach((sec) => {
+      shuffleInPlace(sec.photos);
       sec.photos.forEach((p) => {
         ALL_PHOTOS.push({ ...p, section: sec.title, emoji: sec.emoji });
       });
@@ -592,7 +661,21 @@
 
     const fullUrl = (id) => `https://lh3.googleusercontent.com/d/${id}=w1920`;
     const fallbackFullUrl = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w1920`;
-    const thumbUrl = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w400`;
+    const thumbUrl = (id) => `https://lh3.googleusercontent.com/d/${id}=w400`;
+    const fallbackThumbUrl = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w400`;
+
+    function attachFallback(img, fallbackFn, id) {
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => {
+        if (!img.dataset.fallback) {
+          img.dataset.fallback = '1';
+          img.src = fallbackFn(id);
+        } else if (!img.dataset.retried) {
+          img.dataset.retried = '1';
+          setTimeout(() => { img.src = fallbackFn(id); }, 1200 + Math.random() * 1800);
+        }
+      };
+    }
 
     // Build slideshow slides (lazy-load image src on demand for current +/- 2)
     const track = document.getElementById('slide-track');
@@ -607,17 +690,13 @@
       bg.className = 'slide-bg';
       bg.alt = '';
       bg.decoding = 'async';
+      bg.referrerPolicy = 'no-referrer';
 
       const img = document.createElement('img');
       img.className = 'slide-fg';
       img.alt = `${p.section} — ${p.name}`;
       img.decoding = 'async';
-      img.onerror = () => {
-        if (!img.dataset.fallback) {
-          img.dataset.fallback = '1';
-          img.src = fallbackFullUrl(p.id);
-        }
-      };
+      attachFallback(img, fallbackFullUrl, p.id);
 
       slide.appendChild(bg);
       slide.appendChild(img);
@@ -720,6 +799,7 @@
         img.alt = `${sec.title} — ${p.name}`;
         img.loading = 'lazy';
         img.decoding = 'async';
+        attachFallback(img, fallbackThumbUrl, p.id);
 
         btn.appendChild(img);
         grid.appendChild(btn);
@@ -804,9 +884,215 @@
       }
     });
 
+    // Soft Indian Wedding Background Music (Web Audio API — Raga Bhupali + Tanpura Drone)
+    const MusicPlayer = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let isMusicPlaying = false;
+      let userMuted = false;
+      let phraseTimer = null;
+
+      // Raga Bhupali scale (Sa Re Ga Pa Dha Sa' Re' Ga') in Hz (C4 root)
+      const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
+      const PHRASES = [
+        [0, 1, 2, 3, 2, 1, 0],
+        [2, 3, 4, 5, 4, 3, 2],
+        [3, 4, 5, 6, 5, 4, 3],
+        [5, 4, 3, 2, 1, 2, 0],
+        [0, 2, 3, 5, 4, 3, 2, 0],
+        [4, 5, 7, 6, 5, 4, 3],
+      ];
+
+      function initContext() {
+        if (ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ctx = new AudioCtx();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        // Warm low-pass filter on master
+        const masterFilter = ctx.createBiquadFilter();
+        masterFilter.type = 'lowpass';
+        masterFilter.frequency.value = 1400;
+
+        // Soft temple-like echo delay
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.value = 0.42;
+        const feedback = ctx.createGain();
+        feedback.gain.value = 0.28;
+        const delayFilter = ctx.createBiquadFilter();
+        delayFilter.type = 'lowpass';
+        delayFilter.frequency.value = 950;
+
+        delay.connect(delayFilter);
+        delayFilter.connect(feedback);
+        feedback.connect(delay);
+        delayFilter.connect(masterFilter);
+
+        masterFilter.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        // Save bus node for melody & drone
+        MusicPlayer._bus = masterFilter;
+        MusicPlayer._delay = delay;
+
+        // Gentle Tanpura drone: Sa (C3), Pa (G3), Sa (C4)
+        const droneFreqs = [
+          { f: 130.81, g: 0.16, type: 'sine' },
+          { f: 196.00, g: 0.09, type: 'sine' },
+          { f: 261.63, g: 0.06, type: 'triangle' },
+        ];
+        droneFreqs.forEach(({ f, g, type }, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = f;
+          gain.gain.value = g;
+
+          // Subtle breathing LFO
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.value = 0.12 + idx * 0.04;
+          lfoGain.gain.value = g * 0.25;
+          lfo.connect(lfoGain);
+          lfoGain.connect(gain.gain);
+          lfo.start();
+
+          osc.connect(gain);
+          gain.connect(masterFilter);
+          osc.start();
+        });
+      }
+
+      function playNote(freq, startTime, duration, vol = 0.14) {
+        if (!ctx || !MusicPlayer._bus) return;
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const noteGain = ctx.createGain();
+
+        // Warm bansuri-like blend
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+        const overtoneGain = ctx.createGain();
+        overtoneGain.gain.value = 0.12;
+
+        // Gentle pitch vibrato
+        const vib = ctx.createOscillator();
+        const vibGain = ctx.createGain();
+        vib.frequency.value = 4.2;
+        vibGain.gain.value = freq * 0.004;
+        vib.connect(vibGain);
+        vibGain.connect(osc.frequency);
+        vib.start(startTime);
+        vib.stop(startTime + duration + 0.1);
+
+        // Soft attack & release envelope
+        noteGain.gain.setValueAtTime(0.0001, startTime);
+        noteGain.gain.linearRampToValueAtTime(vol, startTime + 0.18);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(noteGain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(noteGain);
+        noteGain.connect(MusicPlayer._bus);
+        noteGain.connect(MusicPlayer._delay);
+
+        osc.start(startTime);
+        overtone.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+        overtone.stop(startTime + duration + 0.05);
+      }
+
+      function schedulePhrase() {
+        if (!isMusicPlaying || !ctx) return;
+        const phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
+        let t = ctx.currentTime + 0.1;
+        phrase.forEach((deg, idx) => {
+          const dur = idx === phrase.length - 1 ? 2.2 : (0.75 + Math.random() * 0.45);
+          playNote(SCALE[deg], t, dur, 0.13);
+          t += dur * 0.72;
+        });
+        const totalMs = Math.max(3500, (t - ctx.currentTime + 1.4) * 1000);
+        phraseTimer = setTimeout(schedulePhrase, totalMs);
+      }
+
+      function updateUI() {
+        const btn = document.getElementById('btn-music');
+        const label = document.getElementById('music-label');
+        btn.classList.toggle('playing', isMusicPlaying);
+        btn.setAttribute('aria-pressed', String(isMusicPlaying));
+        label.textContent = isMusicPlaying ? 'Music On' : 'Play Music';
+      }
+
+      async function start(fromAuto = false) {
+        if (fromAuto && userMuted) return;
+        initContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          try {
+            await Promise.race([
+              ctx.resume(),
+              new Promise((resolve) => setTimeout(resolve, 150))
+            ]);
+          } catch (_) { return; }
+        }
+        if (ctx.state !== 'running' || isMusicPlaying) return;
+        isMusicPlaying = true;
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
+        masterGain.gain.linearRampToValueAtTime(0.22, now + 1.5);
+        clearTimeout(phraseTimer);
+        schedulePhrase();
+        updateUI();
+      }
+
+      function stop(byUser = false) {
+        if (byUser) userMuted = true;
+        isMusicPlaying = false;
+        clearTimeout(phraseTimer);
+        if (ctx && masterGain) {
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+        }
+        updateUI();
+      }
+
+      function toggle() {
+        if (isMusicPlaying) {
+          stop(true);
+        } else {
+          userMuted = false;
+          start(false);
+        }
+      }
+
+      return { start, stop, toggle, isPlaying: () => isMusicPlaying };
+    })();
+
+    document.getElementById('btn-music').addEventListener('click', (e) => {
+      e.stopPropagation();
+      MusicPlayer.toggle();
+    });
+
+    // Gently start music on load if allowed, or on first user interaction
+    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => {
+        if (!MusicPlayer.isPlaying()) MusicPlayer.start(true);
+      }, { once: true, passive: true });
+    });
+
     // Init
     goToSlide(0);
     startAutoPlay();
+    MusicPlayer.start(true);
   </script>
 </body>
 </html>
