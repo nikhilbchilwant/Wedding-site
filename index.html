@@ -904,15 +904,18 @@
     AUDIO_ELEMENT.volume = VOLUME / 100;
 
     function start() {
-      if (userMuted) return;
-      isMusicPlaying = true;
-      AUDIO_ELEMENT.play().catch(() => {
-        // Autoplay may be blocked; try again on user interaction
-        AUDIO_ELEMENT.addEventListener('canplaythrough', () => {
-          AUDIO_ELEMENT.play().catch(() => {});
-        }, { once: true });
-      });
-      updateUI();
+      if (userMuted || isMusicPlaying) return;
+      const playPromise = AUDIO_ELEMENT.play();
+      if (playPromise) {
+        playPromise.then(() => {
+          isMusicPlaying = true;
+          updateUI();
+        }).catch(() => {
+          // Browsers can block audible autoplay until a user gesture.
+          isMusicPlaying = false;
+          updateUI();
+        });
+      }
     }
 
     function stop(byUser = false) {
@@ -932,11 +935,9 @@
     }
 
     // Loop when track ends
-    AUDIO_ELEMENT.addEventListener('timeupdate', () => {
-      if (AUDIO_ELEMENT.currentTime >= AUDIO_ELEMENT.duration - 0.5) {
-        AUDIO_ELEMENT.currentTime = 0;
-        AUDIO_ELEMENT.play().catch(() => {});
-      }
+    AUDIO_ELEMENT.addEventListener('ended', () => {
+      AUDIO_ELEMENT.currentTime = 0;
+      if (!userMuted) start();
     });
 
     document.getElementById('btn-music').addEventListener('click', (e) => {
@@ -944,10 +945,11 @@
       toggle();
     });
 
-    // Attempt autoplay on load, and resume on first user interaction if browser blocks unmuted autoplay
-    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((evt) => {
+    // Browsers often block audible autoplay. Retry on the first user gesture; the
+    // music button's own click handler remains the explicit play/pause control.
+    ['pointerdown', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, () => {
-        if (!isMusicPlaying) start();
+        if (!isMusicPlaying && !userMuted) start();
       }, { once: true, passive: true });
     });
 
