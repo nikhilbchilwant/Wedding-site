@@ -623,7 +623,9 @@
     <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     <span id="music-label">Play Music</span>
   </button>
-  <div id="yt-music-player" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none;" aria-hidden="true"></div>
+
+  <!-- Local HTML5 Audio Element (Gehra Hua, skipping first 8 seconds) -->
+  <audio id="bg-audio" src="audio/gehra_hua.mp3" preload="auto" style="visibility:hidden;"></audio>
 
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -885,138 +887,73 @@
       }
     });
 
-    // Background Music: "Gehra Hua" via YouTube IFrame Player API
-    const MusicPlayer = (() => {
-      const VIDEO_ID = 'GX9x62kFsVU';
-      const START_SECONDS = 8; // skip intro ad
-      const VOLUME = 50; // medium volume (0–100)
-      let player = null;
-      let isReady = false;
-      let isMusicPlaying = false;
-      let userMuted = false;
-      let wantAutoStart = true;
+    // Background Music: "Gehra Hua" - local audio (pre-cropped, no YouTube ads)
+    const VOLUME = 80; // medium volume (0–100)
+    const AUDIO_ELEMENT = document.getElementById('bg-audio');
+    let isMusicPlaying = false;
+    let userMuted = false;
 
-      function updateUI() {
-        const btn = document.getElementById('btn-music');
-        const label = document.getElementById('music-label');
-        btn.classList.toggle('playing', isMusicPlaying);
-        btn.setAttribute('aria-pressed', String(isMusicPlaying));
-        label.textContent = isMusicPlaying ? 'Music On' : 'Play Music';
+    function updateUI() {
+      const btn = document.getElementById('btn-music');
+      const label = document.getElementById('music-label');
+      btn.classList.toggle('playing', isMusicPlaying);
+      btn.setAttribute('aria-pressed', String(isMusicPlaying));
+      label.textContent = isMusicPlaying ? 'Music On' : 'Play Music';
+    }
+
+    AUDIO_ELEMENT.volume = VOLUME / 100;
+
+    function start() {
+      if (userMuted) return;
+      isMusicPlaying = true;
+      AUDIO_ELEMENT.play().catch(() => {
+        // Autoplay may be blocked; try again on user interaction
+        AUDIO_ELEMENT.addEventListener('canplaythrough', () => {
+          AUDIO_ELEMENT.play().catch(() => {});
+        }, { once: true });
+      });
+      updateUI();
+    }
+
+    function stop(byUser = false) {
+      if (byUser) userMuted = true;
+      isMusicPlaying = false;
+      AUDIO_ELEMENT.pause();
+      updateUI();
+    }
+
+    function toggle() {
+      if (isMusicPlaying) {
+        stop(true);
+      } else {
+        userMuted = false;
+        start();
       }
+    }
 
-      function loadAPI() {
-        if (window.YT && window.YT.Player) {
-          initPlayer();
-          return;
-        }
-        window.onYouTubeIframeAPIReady = initPlayer;
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        tag.async = true;
-        document.head.appendChild(tag);
+    // Loop when track ends
+    AUDIO_ELEMENT.addEventListener('timeupdate', () => {
+      if (AUDIO_ELEMENT.currentTime >= AUDIO_ELEMENT.duration - 0.5) {
+        AUDIO_ELEMENT.currentTime = 0;
+        AUDIO_ELEMENT.play().catch(() => {});
       }
-
-      function initPlayer() {
-        if (player) return;
-        player = new YT.Player('yt-music-player', {
-          width: '1',
-          height: '1',
-          videoId: VIDEO_ID,
-          playerVars: {
-            autoplay: 1,
-            start: START_SECONDS,
-            loop: 1,
-            playlist: VIDEO_ID,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            playsinline: 1,
-            modestbranding: 1,
-            rel: 0,
-          },
-          events: {
-            onReady: (e) => {
-              isReady = true;
-              e.target.setVolume(VOLUME);
-              if (wantAutoStart && !userMuted) {
-                try { e.target.unMute(); e.target.playVideo(); } catch (_) {}
-              }
-            },
-            onStateChange: (e) => {
-              if (e.data === YT.PlayerState.PLAYING) {
-                isMusicPlaying = true;
-                updateUI();
-              } else if (e.data === YT.PlayerState.PAUSED) {
-                isMusicPlaying = false;
-                updateUI();
-              } else if (e.data === YT.PlayerState.ENDED) {
-                if (!userMuted) {
-                  e.target.seekTo(START_SECONDS);
-                  e.target.playVideo();
-                } else {
-                  isMusicPlaying = false;
-                  updateUI();
-                }
-              }
-            },
-          },
-        });
-      }
-
-      function start(fromAuto = false) {
-        if (fromAuto && userMuted) return;
-        wantAutoStart = true;
-        if (!player) {
-          loadAPI();
-          return;
-        }
-        if (isReady) {
-          try {
-            player.setVolume(VOLUME);
-            player.unMute();
-            player.playVideo();
-          } catch (_) {}
-        }
-      }
-
-      function stop(byUser = false) {
-        if (byUser) userMuted = true;
-        wantAutoStart = false;
-        if (isReady && player) {
-          try { player.pauseVideo(); } catch (_) {}
-        }
-        isMusicPlaying = false;
-        updateUI();
-      }
-
-      function toggle() {
-        if (isMusicPlaying) {
-          stop(true);
-        } else {
-          userMuted = false;
-          start(false);
-        }
-      }
-
-      return { start, stop, toggle, isPlaying: () => isMusicPlaying };
-    })();
+    });
 
     document.getElementById('btn-music').addEventListener('click', (e) => {
       e.stopPropagation();
-      MusicPlayer.toggle();
+      toggle();
     });
 
     // Attempt autoplay on load, and resume on first user interaction if browser blocks unmuted autoplay
     ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, () => {
-        if (!MusicPlayer.isPlaying()) MusicPlayer.start(true);
+        if (!isMusicPlaying) start();
       }, { once: true, passive: true });
     });
 
     // Init
     goToSlide(0);
-    startAutoPlay();
-    MusicPlayer.start(true);
+    start();
   </script>
 </body>
 </html>
