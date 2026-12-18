@@ -888,6 +888,7 @@
     // Background Music: "Gehra Hua" via YouTube IFrame Player API
     const MusicPlayer = (() => {
       const VIDEO_ID = 'GX9x62kFsVU';
+      const START_SECONDS = 8; // skip intro ad
       const VOLUME = 50; // medium volume (0–100)
       let player = null;
       let isReady = false;
@@ -923,6 +924,7 @@
           videoId: VIDEO_ID,
           playerVars: {
             autoplay: 1,
+            start: START_SECONDS,
             loop: 1,
             playlist: VIDEO_ID,
             controls: 0,
@@ -949,7 +951,7 @@
                 updateUI();
               } else if (e.data === YT.PlayerState.ENDED) {
                 if (!userMuted) {
-                  e.target.seekTo(0);
+                  e.target.seekTo(START_SECONDS);
                   e.target.playVideo();
                 } else {
                   isMusicPlaying = false;
