@@ -619,10 +619,11 @@
   </footer>
 
   <!-- BACKGROUND MUSIC TOGGLE -->
-  <button class="music-fab" id="btn-music" aria-label="Toggle Indian wedding background music" aria-pressed="false">
+  <button class="music-fab" id="btn-music" aria-label="Toggle Gehra Hua background music" aria-pressed="false">
     <span class="music-bars" aria-hidden="true"><span></span><span></span><span></span></span>
     <span id="music-label">Play Music</span>
   </button>
+  <div id="yt-music-player" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;pointer-events:none;" aria-hidden="true"></div>
 
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
@@ -884,142 +885,15 @@
       }
     });
 
-    // Soft Indian Wedding Background Music (Web Audio API — Raga Bhupali + Tanpura Drone)
+    // Background Music: "Gehra Hua" via YouTube IFrame Player API
     const MusicPlayer = (() => {
-      let ctx = null;
-      let masterGain = null;
+      const VIDEO_ID = 'GX9x62kFsVU';
+      const VOLUME = 50; // medium volume (0–100)
+      let player = null;
+      let isReady = false;
       let isMusicPlaying = false;
       let userMuted = false;
-      let phraseTimer = null;
-
-      // Raga Bhupali scale (Sa Re Ga Pa Dha Sa' Re' Ga') in Hz (C4 root)
-      const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
-      const PHRASES = [
-        [0, 1, 2, 3, 2, 1, 0],
-        [2, 3, 4, 5, 4, 3, 2],
-        [3, 4, 5, 6, 5, 4, 3],
-        [5, 4, 3, 2, 1, 2, 0],
-        [0, 2, 3, 5, 4, 3, 2, 0],
-        [4, 5, 7, 6, 5, 4, 3],
-      ];
-
-      function initContext() {
-        if (ctx) return;
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        ctx = new AudioCtx();
-
-        masterGain = ctx.createGain();
-        masterGain.gain.value = 0.0001;
-
-        // Warm low-pass filter on master
-        const masterFilter = ctx.createBiquadFilter();
-        masterFilter.type = 'lowpass';
-        masterFilter.frequency.value = 1400;
-
-        // Soft temple-like echo delay
-        const delay = ctx.createDelay(1.0);
-        delay.delayTime.value = 0.42;
-        const feedback = ctx.createGain();
-        feedback.gain.value = 0.28;
-        const delayFilter = ctx.createBiquadFilter();
-        delayFilter.type = 'lowpass';
-        delayFilter.frequency.value = 950;
-
-        delay.connect(delayFilter);
-        delayFilter.connect(feedback);
-        feedback.connect(delay);
-        delayFilter.connect(masterFilter);
-
-        masterFilter.connect(masterGain);
-        masterGain.connect(ctx.destination);
-
-        // Save bus node for melody & drone
-        MusicPlayer._bus = masterFilter;
-        MusicPlayer._delay = delay;
-
-        // Gentle Tanpura drone: Sa (C3), Pa (G3), Sa (C4)
-        const droneFreqs = [
-          { f: 130.81, g: 0.16, type: 'sine' },
-          { f: 196.00, g: 0.09, type: 'sine' },
-          { f: 261.63, g: 0.06, type: 'triangle' },
-        ];
-        droneFreqs.forEach(({ f, g, type }, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = type;
-          osc.frequency.value = f;
-          gain.gain.value = g;
-
-          // Subtle breathing LFO
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.frequency.value = 0.12 + idx * 0.04;
-          lfoGain.gain.value = g * 0.25;
-          lfo.connect(lfoGain);
-          lfoGain.connect(gain.gain);
-          lfo.start();
-
-          osc.connect(gain);
-          gain.connect(masterFilter);
-          osc.start();
-        });
-      }
-
-      function playNote(freq, startTime, duration, vol = 0.14) {
-        if (!ctx || !MusicPlayer._bus) return;
-        const osc = ctx.createOscillator();
-        const overtone = ctx.createOscillator();
-        const noteGain = ctx.createGain();
-
-        // Warm bansuri-like blend
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, startTime);
-        overtone.type = 'triangle';
-        overtone.frequency.setValueAtTime(freq * 2, startTime);
-
-        const overtoneGain = ctx.createGain();
-        overtoneGain.gain.value = 0.12;
-
-        // Gentle pitch vibrato
-        const vib = ctx.createOscillator();
-        const vibGain = ctx.createGain();
-        vib.frequency.value = 4.2;
-        vibGain.gain.value = freq * 0.004;
-        vib.connect(vibGain);
-        vibGain.connect(osc.frequency);
-        vib.start(startTime);
-        vib.stop(startTime + duration + 0.1);
-
-        // Soft attack & release envelope
-        noteGain.gain.setValueAtTime(0.0001, startTime);
-        noteGain.gain.linearRampToValueAtTime(vol, startTime + 0.18);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-        osc.connect(noteGain);
-        overtone.connect(overtoneGain);
-        overtoneGain.connect(noteGain);
-        noteGain.connect(MusicPlayer._bus);
-        noteGain.connect(MusicPlayer._delay);
-
-        osc.start(startTime);
-        overtone.start(startTime);
-        osc.stop(startTime + duration + 0.05);
-        overtone.stop(startTime + duration + 0.05);
-      }
-
-      function schedulePhrase() {
-        if (!isMusicPlaying || !ctx) return;
-        const phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
-        let t = ctx.currentTime + 0.1;
-        phrase.forEach((deg, idx) => {
-          const dur = idx === phrase.length - 1 ? 2.2 : (0.75 + Math.random() * 0.45);
-          playNote(SCALE[deg], t, dur, 0.13);
-          t += dur * 0.72;
-        });
-        const totalMs = Math.max(3500, (t - ctx.currentTime + 1.4) * 1000);
-        phraseTimer = setTimeout(schedulePhrase, totalMs);
-      }
+      let wantAutoStart = true;
 
       function updateUI() {
         const btn = document.getElementById('btn-music');
@@ -1029,39 +903,87 @@
         label.textContent = isMusicPlaying ? 'Music On' : 'Play Music';
       }
 
-      async function start(fromAuto = false) {
-        if (fromAuto && userMuted) return;
-        initContext();
-        if (!ctx) return;
-        if (ctx.state === 'suspended') {
-          try {
-            await Promise.race([
-              ctx.resume(),
-              new Promise((resolve) => setTimeout(resolve, 150))
-            ]);
-          } catch (_) { return; }
+      function loadAPI() {
+        if (window.YT && window.YT.Player) {
+          initPlayer();
+          return;
         }
-        if (ctx.state !== 'running' || isMusicPlaying) return;
-        isMusicPlaying = true;
-        const now = ctx.currentTime;
-        masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.0001), now);
-        masterGain.gain.linearRampToValueAtTime(0.22, now + 1.5);
-        clearTimeout(phraseTimer);
-        schedulePhrase();
-        updateUI();
+        window.onYouTubeIframeAPIReady = initPlayer;
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        tag.async = true;
+        document.head.appendChild(tag);
+      }
+
+      function initPlayer() {
+        if (player) return;
+        player = new YT.Player('yt-music-player', {
+          width: '1',
+          height: '1',
+          videoId: VIDEO_ID,
+          playerVars: {
+            autoplay: 1,
+            loop: 1,
+            playlist: VIDEO_ID,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            playsinline: 1,
+            modestbranding: 1,
+            rel: 0,
+          },
+          events: {
+            onReady: (e) => {
+              isReady = true;
+              e.target.setVolume(VOLUME);
+              if (wantAutoStart && !userMuted) {
+                try { e.target.unMute(); e.target.playVideo(); } catch (_) {}
+              }
+            },
+            onStateChange: (e) => {
+              if (e.data === YT.PlayerState.PLAYING) {
+                isMusicPlaying = true;
+                updateUI();
+              } else if (e.data === YT.PlayerState.PAUSED) {
+                isMusicPlaying = false;
+                updateUI();
+              } else if (e.data === YT.PlayerState.ENDED) {
+                if (!userMuted) {
+                  e.target.seekTo(0);
+                  e.target.playVideo();
+                } else {
+                  isMusicPlaying = false;
+                  updateUI();
+                }
+              }
+            },
+          },
+        });
+      }
+
+      function start(fromAuto = false) {
+        if (fromAuto && userMuted) return;
+        wantAutoStart = true;
+        if (!player) {
+          loadAPI();
+          return;
+        }
+        if (isReady) {
+          try {
+            player.setVolume(VOLUME);
+            player.unMute();
+            player.playVideo();
+          } catch (_) {}
+        }
       }
 
       function stop(byUser = false) {
         if (byUser) userMuted = true;
-        isMusicPlaying = false;
-        clearTimeout(phraseTimer);
-        if (ctx && masterGain) {
-          const now = ctx.currentTime;
-          masterGain.gain.cancelScheduledValues(now);
-          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+        wantAutoStart = false;
+        if (isReady && player) {
+          try { player.pauseVideo(); } catch (_) {}
         }
+        isMusicPlaying = false;
         updateUI();
       }
 
@@ -1082,7 +1004,7 @@
       MusicPlayer.toggle();
     });
 
-    // Gently start music on load if allowed, or on first user interaction
+    // Attempt autoplay on load, and resume on first user interaction if browser blocks unmuted autoplay
     ['pointerdown', 'click', 'touchstart', 'keydown'].forEach((evt) => {
       window.addEventListener(evt, () => {
         if (!MusicPlayer.isPlaying()) MusicPlayer.start(true);
